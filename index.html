@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#121518">
+<title>Calc</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+  :root{
+    --body-dark:#121518;
+    --body-mid:#20262c;
+    --body-light:#39434c;
+    --screen-bg:#0f1c0a;
+    --screen-bg-top:#16330f;
+    --amber:#ffc400;
+    --amber-glow:#ff8a00;
+    --amber-dim:#c98a00;
+    --key-ivory:#f4efe2;
+    --key-ivory-dark:#cfc8b4;
+    --key-op:#ff6a1f;
+    --key-op-dark:#c8420a;
+    --key-fn:#2f7a9c;
+    --key-fn-dark:#1c4f66;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;margin:0;}
+  body{
+    background:radial-gradient(ellipse at 50% -10%, #454f57 0%, #0a0c0e 70%);
+    display:flex;align-items:center;justify-content:center;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    padding:24px;
+  }
+  .device{
+    width:100%;
+    max-width:360px;
+    background:linear-gradient(160deg,var(--body-light),var(--body-mid) 40%,var(--body-dark));
+    border-radius:28px;
+    padding:20px 16px 24px;
+    box-shadow:
+      0 30px 60px -20px rgba(0,0,0,.7),
+      inset 0 1px 0 rgba(255,255,255,.06),
+      inset 0 -2px 6px rgba(0,0,0,.5);
+  }
+  .brand{
+    display:flex;justify-content:space-between;align-items:baseline;
+    padding:2px 6px 14px;
+    color:#8b9096;
+    font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+  }
+  .brand b{color:#cfd3d7;font-size:12px;letter-spacing:.1em;}
+  .screen{
+    position:relative;
+    background:linear-gradient(180deg,var(--screen-bg-top),var(--screen-bg));
+    border-radius:14px;
+    padding:22px 18px 16px;
+    margin-bottom:18px;
+    box-shadow:inset 0 3px 14px rgba(0,0,0,.7), inset 0 -1px 0 rgba(255,255,255,.04), 0 0 22px -6px rgba(255,138,0,.35);
+    overflow:hidden;
+  }
+  .screen::after{
+    content:"";
+    position:absolute;inset:0;
+    background:linear-gradient(115deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,0) 30%);
+    pointer-events:none;
+  }
+  .history{
+    min-height:16px;
+    text-align:right;
+    color:var(--amber-dim);
+    font-size:13px;
+    font-variant-numeric:tabular-nums;
+    letter-spacing:.03em;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    margin-bottom:6px;
+  }
+  .display{
+    text-align:right;
+    color:var(--amber);
+    font-size:44px;
+    font-weight:700;
+    font-variant-numeric:tabular-nums;
+    letter-spacing:.02em;
+    text-shadow:0 0 6px rgba(255,196,0,.8), 0 0 22px rgba(255,138,0,.55);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    line-height:1.1;
+  }
+  .pad{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+  }
+  button{
+    border:none;
+    border-radius:14px;
+    font-size:19px;
+    font-weight:700;
+    padding:16px 0;
+    color:#1a1d21;
+    background:linear-gradient(180deg,var(--key-ivory),var(--key-ivory-dark));
+    box-shadow:0 4px 0 var(--key-ivory-dark), 0 8px 14px rgba(0,0,0,.45);
+    cursor:pointer;
+    transition:transform .05s ease, box-shadow .05s ease;
+    -webkit-user-select:none;user-select:none;
+  }
+  button:active{
+    transform:translateY(4px);
+    box-shadow:0 0 0 var(--key-ivory-dark), 0 2px 4px rgba(0,0,0,.3);
+  }
+  button.fn{
+    color:#eaf6fb;
+    background:linear-gradient(180deg,var(--key-fn),var(--key-fn-dark));
+    box-shadow:0 4px 0 var(--key-fn-dark), 0 8px 14px rgba(0,0,0,.45);
+  }
+  button.fn:active{ box-shadow:0 0 0 var(--key-fn-dark), 0 2px 4px rgba(0,0,0,.3); }
+  button.op{
+    color:#2a0e00;
+    background:linear-gradient(180deg,var(--key-op),var(--key-op-dark));
+    box-shadow:0 4px 0 var(--key-op-dark), 0 8px 14px rgba(0,0,0,.45), 0 0 16px -4px rgba(255,106,31,.6);
+    font-size:22px;
+  }
+  button.op:active{ box-shadow:0 0 0 var(--key-op-dark), 0 2px 4px rgba(0,0,0,.3); }
+  button.zero{grid-column:span 2;}
+  button.eq{
+    color:#241200;
+    background:linear-gradient(180deg,#ffe066,#ff9d00);
+    box-shadow:0 4px 0 #c46e00, 0 8px 14px rgba(0,0,0,.45), 0 0 20px -4px rgba(255,157,0,.7);
+  }
+  button.eq:active{ box-shadow:0 0 0 #c46e00, 0 2px 4px rgba(0,0,0,.3); }
+</style>
+</head>
+<body>
+  <div class="device">
+    <div class="brand"><b>CALC</b><span>SOLAR&nbsp;·&nbsp;MODEL&nbsp;01</span></div>
+    <div class="screen">
+      <div class="history" id="history">&nbsp;</div>
+      <div class="display" id="display">0</div>
+    </div>
+    <div class="pad">
+      <button class="fn" data-act="clear">AC</button>
+      <button class="fn" data-act="sign">+/&minus;</button>
+      <button class="fn" data-act="percent">%</button>
+      <button class="op" data-act="op" data-op="/">÷</button>
+
+      <button data-act="digit" data-val="7">7</button>
+      <button data-act="digit" data-val="8">8</button>
+      <button data-act="digit" data-val="9">9</button>
+      <button class="op" data-act="op" data-op="*">×</button>
+
+      <button data-act="digit" data-val="4">4</button>
+      <button data-act="digit" data-val="5">5</button>
+      <button data-act="digit" data-val="6">6</button>
+      <button class="op" data-act="op" data-op="-">&minus;</button>
+
+      <button data-act="digit" data-val="1">1</button>
+      <button data-act="digit" data-val="2">2</button>
+      <button data-act="digit" data-val="3">3</button>
+      <button class="op" data-act="op" data-op="+">+</button>
+
+      <button class="zero" data-act="digit" data-val="0">0</button>
+      <button data-act="dot">.</button>
+      <button class="eq" data-act="equals">=</button>
+    </div>
+  </div>
+
+<script>
+const displayEl = document.getElementById('display');
+const historyEl = document.getElementById('history');
+
+let current = '0';
+let previous = null;
+let pendingOp = null;
+let justEvaluated = false;
+
+function render(){
+  displayEl.textContent = formatForDisplay(current);
+  historyEl.textContent = previous !== null && pendingOp
+    ? `${formatForDisplay(previous)} ${opSymbol(pendingOp)}`
+    : '\u00a0';
+}
+
+function opSymbol(op){
+  return {'/':'÷','*':'×','-':'−','+':'+'}[op] || '';
+}
+
+function formatForDisplay(numStr){
+  if(numStr === 'Erreur') return numStr;
+  const [intPart, decPart] = numStr.split('.');
+  const withSep = Number(intPart).toLocaleString('fr-FR');
+  return decPart !== undefined ? withSep + ',' + decPart : withSep;
+}
+
+function inputDigit(d){
+  if(justEvaluated){ current = '0'; justEvaluated = false; }
+  if(current === '0'){ current = d; }
+  else if(current.replace('-','').replace('.','').length < 14){ current += d; }
+  render();
+}
+
+function inputDot(){
+  if(justEvaluated){ current = '0'; justEvaluated = false; }
+  if(!current.includes('.')) current += '.';
+  render();
+}
+
+function clearAll(){
+  current = '0'; previous = null; pendingOp = null; justEvaluated = false;
+  render();
+}
+
+function toggleSign(){
+  if(current !== '0') current = current.startsWith('-') ? current.slice(1) : '-' + current;
+  render();
+}
+
+function percent(){
+  current = String(parseFloat(current) / 100);
+  render();
+}
+
+function compute(a,b,op){
+  a = parseFloat(a); b = parseFloat(b);
+  switch(op){
+    case '+': return a + b;
+    case '-': return a - b;
+    case '*': return a * b;
+    case '/': return b === 0 ? NaN : a / b;
+  }
+}
+
+function chooseOp(op){
+  if(pendingOp && !justEvaluated){
+    const result = compute(previous, current, pendingOp);
+    if(Number.isNaN(result)){ current = 'Erreur'; previous = null; pendingOp = null; render(); return; }
+    previous = trimResult(result);
+    current = previous;
+  } else {
+    previous = current;
+  }
+  pendingOp = op;
+  justEvaluated = false;
+  current = current; // keep shown until next digit
+  render();
+  justEvaluated = true; // next digit starts fresh
+}
+
+function trimResult(n){
+  if(!isFinite(n)) return 'Erreur';
+  let s = n.toFixed(10).replace(/0+$/,'').replace(/\.$/,'');
+  if(s.length > 15) s = n.toPrecision(10).toString();
+  return s;
+}
+
+function equals(){
+  if(pendingOp === null || previous === null) return;
+  const result = compute(previous, current, pendingOp);
+  current = Number.isNaN(result) ? 'Erreur' : trimResult(result);
+  previous = null; pendingOp = null; justEvaluated = true;
+  render();
+}
+
+document.querySelector('.pad').addEventListener('click', e=>{
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  const act = btn.dataset.act;
+  if(act === 'digit') inputDigit(btn.dataset.val);
+  else if(act === 'dot') inputDot();
+  else if(act === 'clear') clearAll();
+  else if(act === 'sign') toggleSign();
+  else if(act === 'percent') percent();
+  else if(act === 'op') chooseOp(btn.dataset.op);
+  else if(act === 'equals') equals();
+});
+
+window.addEventListener('keydown', e=>{
+  if(e.key >= '0' && e.key <= '9') inputDigit(e.key);
+  else if(e.key === '.' || e.key === ',') inputDot();
+  else if(['+','-','*','/'].includes(e.key)) chooseOp(e.key);
+  else if(e.key === 'Enter' || e.key === '=') { e.preventDefault(); equals(); }
+  else if(e.key === 'Backspace'){
+    current = current.length > 1 ? current.slice(0,-1) : '0';
+    render();
+  }
+  else if(e.key === 'Escape') clearAll();
+});
+
+render();
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', ()=>{
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
